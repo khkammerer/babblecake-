@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Babblecake credits</title>
+<style>
+:root{--navy:#0E1B3D;--panel:#16254F;--line:#2F4580;--bubble:#5BB8FF;--orange:#FF8A1F;--text:#FFFFFF;--muted:#C9D6F5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6;padding:24px max(20px,env(safe-area-inset-right,0px)) 48px max(20px,env(safe-area-inset-left,0px))}
+main{max-width:680px;margin:0 auto}
+.mark{font-size:32px;font-weight:700;letter-spacing:-1.5px;color:var(--orange);text-decoration:none}
+h1{font-size:26px;margin:20px 0 4px}
+h2{font-size:18px;margin:28px 0 6px}
+p,li{color:var(--muted)}
+a{color:var(--bubble)}
+.src{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.src b{color:var(--text)}
+pre{white-space:pre-wrap;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.small{font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<a class="mark" href="./">babblecake</a>
+<h1>Credits</h1>
+<p>Babblecake is built from free and open word lists and language data. Thank you to everyone who made them. Words were filtered, expanded and reduced to each puzzle&rsquo;s seven letters; no list is included in full.</p>
+
+<h2>Words</h2>
+<div class="src"><b>English</b> &mdash; ENABLE word list (Enhanced North American Benchmark Lexicon), compiled by Alan Beale, maintained by M Cooper and others. Public domain.</div>
+<div class="src"><b>Spanish</b> &mdash; Spanish (es_ES) spelling dictionary for LibreOffice and Apache OpenOffice, version 2.8, by Santiago Bosio and contributors, via the npm package <i>dictionary-es</i> 4.0.0. Licensed under GPL-3.0+, LGPL-3.0+ or MPL-1.1+; used here under <a href="https://www.mozilla.org/MPL/1.1/">MPL 1.1</a>. Source: <a href="https://github.com/wooorm/dictionaries/tree/main/dictionaries/es">github.com/wooorm/dictionaries</a>.</div>
+<div class="src"><b>French</b> &mdash; Dicollecte / Grammalecte French dictionary, version 7.5, by Olivier R. and contributors, via the npm package <i>dictionary-fr</i> 3.0.0. Licensed under the <a href="https://www.mozilla.org/MPL/2.0/">Mozilla Public License 2.0</a>. Source: <a href="https://grammalecte.net/">grammalecte.net</a>.</div>
+
+<h2>Offensive-word filter</h2>
+<div class="src"><b>LDNOOBW</b> &mdash; &ldquo;List of Dirty, Naughty, Obscene, and Otherwise Bad Words&rdquo; (English, Spanish, French), <a href="https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words">github.com/LDNOOBW</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We removed some harmless entries and added our own.</div>
+<div class="src"><b>profane-words</b> (npm), WTFPL, used to cross-check the English filter.</div>
+
+<h2>Matching words across languages (cognates)</h2>
+<div class="src"><b>Princeton WordNet 3.0</b> &mdash; English. See the full licence below.</div>
+<div class="src"><b>Open Multilingual Wordnet 1.4</b> &mdash; Francis Bond and contributors, <a href="https://omwn.org/">omwn.org</a>. Spanish data from the <b>Multilingual Central Repository</b> (Gonzalez-Agirre, Laparra and Rigau, 2012), licensed <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. French data from <b>WOLF</b>, the Free French Wordnet (Beno&icirc;t Sagot and Darja Fi&scaron;er, 2008), licensed <a href="https://cecill.info/licences/Licence_CeCILL-C_V1-en.html">CeCILL-C</a>. We used these only to decide which words are translations of each other.</div>
+
+<h2>Typeface</h2>
+<div class="src"><b>Poppins</b> &mdash; The Poppins Project Authors, licensed under the <a href="https://openfontlicense.org/">SIL Open Font License 1.1</a>.</div>
+
+<h2>WordNet 3.0 licence</h2>
+<pre>WordNet Release 3.0
+
+This software and database is being provided to you, the LICENSEE, by
+Princeton University under the following license.  By obtaining, using
+and/or copying this software and database, you agree that you have
+read, understood, and will comply with these terms and conditions.:
+
+Permission to use, copy, modify and distribute this software and
+database and its documentation for any purpose and without fee or
+royalty is hereby granted, provided that you agree to comply with
+the following copyright notice and statements, including the disclaimer,
+and that the same appear on ALL copies of the software, database and
+documentation, including modifications that you make for internal
+use or for distribution.
+
+WordNet 3.0 Copyright 2006 by Princeton University.  All rights reserved.
+
+THIS SOFTWARE AND DATABASE IS PROVIDED &quot;AS IS&quot; AND PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT
+INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR
+OTHER RIGHTS.
+
+The name of Princeton University or Princeton may not be used in
+advertising or publicity pertaining to distribution of the software
+and/or database.  Title to copyright in this software, database and
+any associated documentation shall at all times remain with
+Princeton University and LICENSEE agrees to preserve same.</pre>
+
+<p class="small">&copy; 2026 local goodness LLC. All rights reserved. <a href="./">Back to the game</a> &middot; <a href="credits.html">Credits</a> &middot; <a href="privacy.html">Privacy</a></p>
+</main>
+</body>
+</html>
