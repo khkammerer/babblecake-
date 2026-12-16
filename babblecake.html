@@ -30,6 +30,14 @@ button{font-family:inherit}
 .word.m-ok{background:var(--bubble);border-color:var(--bubble-edge)}
 .word.m-red{background:var(--red);border-color:var(--red)}
 .word.m-yellow{background:var(--yellow);border-color:var(--yellow)}
+.word.m-en,.word.m-es,.word.m-fr{color:var(--ink);font-weight:700}
+.word.m-en{background:var(--bubble);border-color:var(--bubble-edge)}
+.word.m-es{background:var(--yellow);border-color:var(--yellow)}
+.word.m-fr{background:var(--text);border-color:var(--text)}
+.cogs{font-size:14px;color:var(--muted);height:18px;line-height:18px}
+.cogs b{color:var(--text)}
+.cogs.bump{animation:cogbump .5s ease-out}
+@keyframes cogbump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 .word.m-err{background:var(--panel)}
 .word .mt{font-size:15px;font-weight:600;text-align:center;line-height:1.25;color:inherit}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
@@ -114,6 +122,7 @@ details h4{margin:12px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
 <div id="app">
 <div class="mark">babblecake</div>
 <div class="tabs" id="tabs"></div>
+<div class="cogs" id="cogs"></div>
 <div class="word" id="word"></div>
 <div id="bwrap"><div id="board"></div></div>
 <div class="actions">
@@ -146,6 +155,7 @@ var LANGS=['en','es','fr'];
 var LNAME={en:'English',es:'Español',fr:'Français'};
 var NAMES=['Nibble','Bite','Two Bites','Slice','Cake'];
 var STEP=15;
+var CHEER={en:'Nice!',es:'\u00a1Bien visto!',fr:'Bien vu\u00a0!'};
 var ACC={a:['à','á','â','ä'],e:['é','è','ê','ë'],i:['î','ï','í','ì'],o:['ô','ó','ö','ò'],u:['ù','ú','û','ü'],c:['ç'],n:['ñ'],y:['ÿ']};
 var POS=[[102,4],[187,53],[187,151],[102,200],[17,151],[17,53]];
 function $(id){return document.getElementById(id)}
@@ -173,12 +183,15 @@ function showGame(){
   $('app').style.display='flex';$('results').classList.remove('on');
   renderTabs();renderWord();renderBoard();renderPanel();setMsg('','idle',true);fit();
 }
+function cogFound(){var x=0;for(var w in state.found){x+=(state.found[w]-1)+(cousin.has(w)?1:0)}return x}
+function cogTotal(){var y=0;for(var w in dict){y+=(dict[w].length-1)+(cousin.has(w)?1:0)}return y}
 function renderTabs(){
   var c=counts();
+  $('cogs').innerHTML='Cognates <b>'+cogFound()+'</b> of '+cogTotal();
   $('tabs').innerHTML=LANGS.map(function(l){return '<div class="tab '+l+'">'+LNAME[l]+' '+c[l]+'</div>'}).join('');
 }
 function renderWord(){
-  var el=$('word');if(msgOn)return;el.classList.remove('m-ok','m-err','m-red','m-yellow');
+  var el=$('word');if(msgOn)return;el.classList.remove('m-ok','m-err','m-red','m-yellow','m-en','m-es','m-fr');
   el.innerHTML=cur.length?'<span class="t">'+cur.join('').toUpperCase()+'</span>':'<span class="ph">Tap letters · hold for accents</span>';
 }
 function renderBoard(){
@@ -228,18 +241,16 @@ function enter(){
   var before=score();
   state.found[w]=n+1;
   var pts,isPan=P.letters.every(function(c){return base(w).indexOf(c)>=0});
-  if(n===0){
-    pts=lenPts(w)+(cousin.has(w)?1:0);
-    if(isPan)setMsg('Pangram! +'+pts+(cousin.has(w)?' · cognate':''),'yellow');
-    else if(cousin.has(w))setMsg('Cognate! +'+pts,'red');
-    else setMsg('Nice! +'+pts,'ok');
-  }else{
-    setMsg('Same word, another language! +1','yellow');
-  }
+  var lang=ls[n],isCog=(n>0)||cousin.has(w);
+  pts=n===0?lenPts(w)+(cousin.has(w)?1:0):1;
+  if(n===0&&isPan)setMsg('Pangram! +'+pts+(isCog?' \u00b7 '+CHEER[lang]:''),'yellow');
+  else if(isCog)setMsg(CHEER[lang]+' +'+pts,lang);
+  else setMsg('+'+pts,'ok');
   if(n===0&&isPan)glowBubbles();
   if(before<STEP*5&&score()>=STEP*5&&!state.celebrated){state.celebrated=true;cakeCelebrate(ls[n])}
   sset('bc-'+P.id,state);
   cur=[];renderWord();renderTabs();renderPanel();
+  if(isCog){var cg=$('cogs');cg.classList.remove('bump');void cg.offsetWidth;cg.classList.add('bump')}
 }
 
 /* accents: hold a bubble */
@@ -324,10 +335,8 @@ function showResults(){
 }
 /* share card (decided Dec 13): cherries = cognates, slices = words per language */
 function shareCard(){
-  var cog=0,pan=false;
+  var cog=cogFound(),pan=false;
   for(var w in state.found){
-    var n=state.found[w];
-    cog+=(n-1)+(cousin.has(w)?1:0);
     if(P.letters.every(function(c){return base(w).indexOf(c)>=0}))pan=true;
   }
   var c=counts(),L={en:'EN',es:'ES',fr:'FR'};
@@ -361,7 +370,7 @@ function fit(){
   var st=getComputedStyle(document.documentElement);
   var safe=(parseFloat(st.paddingTop)||0)+(parseFloat(st.paddingBottom)||0);
   $('app').style.height=Math.round(vh-safe)+'px';
-  var k=Math.min(1,(vh-safe-396)/290,(Math.min(vw,430)-32)/290);
+  var k=Math.min(1,(vh-safe-414)/290,(Math.min(vw,430)-32)/290);
   k=Math.max(0.5,k);
   var bw=$('bwrap'),bd=$('board');
   bw.style.width=Math.round(290*k)+'px';bw.style.height=Math.round(290*k)+'px';
