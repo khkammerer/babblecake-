@@ -331,7 +331,8 @@ function shareCard(){
     if(P.letters.every(function(c){return base(w).indexOf(c)>=0}))pan=true;
   }
   var c=counts(),L={en:'EN',es:'ES',fr:'FR'};
-  var lines=['Babblecake #'+P.num];
+  var sc=score(),lv=levelIdx(sc);
+  var lines=['babblecake #'+P.num+(lv?' \u00b7 '+NAMES[lv-1]:'')+' \u00b7 '+sc+' pts'];
   var top=new Array(cog+1).join('\uD83C\uDF52')+(state.icecream?' \uD83C\uDF68':'');
   if(top)lines.push(top);
   LANGS.forEach(function(l){
