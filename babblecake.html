@@ -410,9 +410,9 @@ function shareText(t){
     var ok=false;try{ok=document.execCommand('copy')}catch(e){}
     ta.remove();done(ok?'Copied to share':t);
   }
-  if(navigator.share){navigator.share({text:t}).catch(function(){})}
-  else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done('Copied to share')}).catch(fallback)}
-  else fallback();
+  function copy(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done('Copied to share')}).catch(fallback)}else fallback()}
+  if(navigator.share){navigator.share({text:t}).catch(function(e){if(!e||e.name!=='AbortError')copy()})}
+  else copy();
 }
 
 function fit(){
