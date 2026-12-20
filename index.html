@@ -440,14 +440,11 @@ function shareCard(){
   }
   var c=counts(),L={en:'EN',es:'ES',fr:'FR'};
   var sc=score(),lv=levelIdx(sc);
-  var lines=['babblecake #'+P.num+(lv?' \u00b7 '+NAMES[lv-1]:'')+' \u00b7 '+sc+' pts'];
-  var top=new Array(cog+1).join('\uD83C\uDF52')+(state.icecream?' \uD83C\uDF68':'');
-  if(top)lines.push(top);
-  LANGS.forEach(function(l){
-    if(!c[l])return;
-    var row=new Array(c[l]+1).join('\uD83C\uDF70');
-    lines.push(L[l]+' '+row);
-  });
+  /* card layout (Dec 20): score line, level line, cherries count, one slice + count per language */
+  var lines=['babblecake #'+P.num+' \u2014 '+sc+' pts'];
+  lines.push(state.icecream?'Cake and Ice Cream!':(lv>=5?'Cake!':(lv?NAMES[lv-1]:'Getting started')));
+  lines.push('\uD83C\uDF52 '+cog);
+  LANGS.forEach(function(l){lines.push(L[l]+' \uD83C\uDF70 '+c[l])});
   if(pan)lines.push('Pangram \u2728');
   var stx=sget('bc-stats');if(stx)lines.push('Player since '+sinceText(stx.since));
   lines.push(location.origin+location.pathname+'?p='+P.num);
