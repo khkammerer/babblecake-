@@ -271,7 +271,10 @@ function renderBoard(){
 }
 function chipHtml(w){
   var q=state.q&&state.q[w];
-  return '<span class="chip '+dict[w][0]+(q?' q':'')+'" data-w="'+w+'">'+w+(q?'<span class="qm" aria-label="Open question">?</span>':'')+'</span>';
+  /* split chip (decided Dec 20): one color band per language the word was found in */
+  var C={en:'var(--bubble)',es:'var(--yellow)',fr:'var(--text)'},ls=dict[w].slice(0,Math.max(1,state.found[w]||1)),st='';
+  if(ls.length>1){var g=[],k=100/ls.length;ls.forEach(function(l,i){g.push(C[l]+' '+(i*k)+'% '+((i+1)*k)+'%')});st=' style="background:linear-gradient(90deg,'+g.join(',')+')"'}
+  return '<span class="chip '+dict[w][0]+(q?' q':'')+'"'+st+' data-w="'+w+'">'+w+(q?'<span class="qm" aria-label="Open question">?</span>':'')+'</span>';
 }
 function renderPanel(){
   var s=score(),k=levelIdx(s),ws=Object.keys(state.found).sort(function(a,b){return base(a).localeCompare(base(b))||a.localeCompare(b)});
