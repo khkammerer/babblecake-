@@ -77,6 +77,9 @@ button{font-family:inherit}
 .lvl{font-size:14px;font-weight:600}
 .sc{font-size:13px;color:var(--muted)}
 .dots{display:flex;gap:6px}
+.cakebar{width:58px;height:42px;flex:none}
+.icebtn{display:block;margin:8px auto 0;padding:8px 18px;border-radius:20px;border:0;background:var(--yellow);color:#14213D;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.hint{text-align:center;font-size:13px;color:var(--dim);margin-top:6px}
 .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim);background:transparent}
 .dot.on{background:var(--yellow);border-color:var(--yellow)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
@@ -194,7 +197,12 @@ const PUZZLES = [{"id":"aceilnp-a","num":1,"center":"a","outer":["n","p","c","e"
 var LANGS=['en','es','fr'];
 var LNAME={en:'English',es:'Español',fr:'Français'};
 var NAMES=['Nibble','Bite','Two Bites','Slice','Cake'];
-var STEP=15;
+/* levels (decided Dec 13): Cake = 50% of the strongest language's points plus 2 cognates; Ice Cream = 60% */
+var CAKE_PCT=0.5,ICE_PCT=0.6,CAKE_COGS=2,CAKE=1,ICE=1;
+function wpts(w){return isPangram(w)?12:lenPts(w)}
+function targets(){var t={en:0,es:0,fr:0};for(var w in dict)dict[w].forEach(function(l){t[l]+=wpts(w)});var m=Math.max(t.en,t.es,t.fr);CAKE=Math.max(1,Math.ceil(m*CAKE_PCT));ICE=Math.max(CAKE+1,Math.ceil(m*ICE_PCT))}
+function pct(s){return Math.min(100,Math.floor(s*100/CAKE))}
+function icePct(s){return Math.min(100,Math.floor(s*100/ICE))}
 var CHEER={en:'Nice!',es:'\u00a1Bien visto!',fr:'Bien vu\u00a0!'};
 var ACC={a:['à','á','â','ä'],e:['é','è','ê','ë'],i:['î','ï','í','ì'],o:['ô','ó','ö','ò'],u:['ù','ú','û','ü'],c:['ç'],n:['ñ'],y:['ÿ']};
 var POS=[[102,4],[187,53],[187,151],[102,200],[17,151],[17,53]];
@@ -209,16 +217,24 @@ var pi=0,P,dict,cousin,fam,order,cur=[],state,pressTimer=null,longFired=false,po
 
 function start(i){
   pi=((i%PUZZLES.length)+PUZZLES.length)%PUZZLES.length;
-  P=PUZZLES[pi];dict=P.words;cousin=new Set(P.cousin);order=P.outer.slice();cur=[];
+  P=PUZZLES[pi];dict=P.words;cousin=new Set(P.cousin);targets();order=P.outer.slice();cur=[];
   fam={};P.groups.forEach(function(g){if(g.length>1)g.forEach(function(it){var o=g.map(function(x){return x[0]}).filter(function(x){return x!==it[0]});fam[it[0]]=(fam[it[0]]||[]).concat(o)})});
   state=sget('bc-'+P.id)||{found:{},done:false};state.q=state.q||{};for(var fw in state.found){if(!dict[fw])delete state.found[fw];else if(state.found[fw]>dict[fw].length)state.found[fw]=dict[fw].length}for(var qw in state.q){if(!dict[qw])delete state.q[qw]}for(var bq in state.q){if(state.q[bq]==='bluff')delete state.q[bq]}
   sset('bc-current',{i:pi,day:today()});
   if(state.done){showResults()}else{showGame()}
 }
-function score(){var s=0;for(var w in state.found){var n=state.found[w];s+=lenPts(w)+(n-1)+(cousin.has(w)?1:0)}return s}
-function levelIdx(s){return Math.min(5,Math.floor(s/STEP))}
+function score(){var s=0;for(var w in state.found){var n=state.found[w];s+=wpts(w)+(n-1)*(isPangram(w)?13:1)+(cousin.has(w)?1:0)}return s}
+function levelIdx(s){var k=Math.min(5,Math.floor(s*5/CAKE));if(k===5&&cogFound()<CAKE_COGS)k=4;return k}
 function counts(){var c={en:0,es:0,fr:0};for(var w in state.found){var n=state.found[w],ls=dict[w];for(var i=0;i<Math.min(n,ls.length);i++)c[ls[i]]++}return c}
-function dotsHtml(k){var h='';for(var i=0;i<5;i++)h+='<div class="dot'+(i<k?' on':'')+'"></div>';return '<div class="dots" aria-hidden="true">'+h+'</div>'}
+/* the cake builds layer by layer: Nibble, Bite, Two Bites, Slice, Cake */
+function dotsHtml(k){
+  var h='<svg class="cakebar" viewBox="0 0 64 46" aria-hidden="true"><ellipse cx="32" cy="43" rx="30" ry="3" fill="rgba(255,255,255,.18)"/>';
+  var col=['#FF8A1F','#FFD23F','#FF8A1F','#FFD23F','#FF8A1F'];
+  for(var i=0;i<5;i++){var w=56-i*8,x=(64-w)/2,y=34-i*7;
+    h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="7" rx="2.5" fill="'+(i<k?col[i]:'none')+'" stroke="'+(i<k?col[i]:'rgba(255,255,255,.35)')+'" stroke-width="1.2"/>'}
+  if(k>=5)h+='<circle cx="32" cy="2.6" r="2.6" fill="#E63946"/>';
+  return h+'</svg>';
+}
 
 function showGame(){
   $('app').style.display='flex';$('results').classList.remove('on');
@@ -247,7 +263,13 @@ function chipHtml(w){
 }
 function renderPanel(){
   var s=score(),k=levelIdx(s),ws=Object.keys(state.found).sort(function(a,b){return base(a).localeCompare(base(b))||a.localeCompare(b)});
-  $('panel').innerHTML='<div class="ph-row"><div class="lvl">'+(k?NAMES[k-1]:'Getting started')+'</div><div class="sc">'+s+' pts</div>'+dotsHtml(k)+'</div>'+
+  var p=pct(s),sc=p+'%',extra='';
+  if(k>=5){
+    if(state.icecream){sc='Ice Cream! \uD83C\uDF68'}
+    else if(state.wantIce){sc='Ice Cream '+icePct(s)+'%'}
+    else if(!state.done){extra='<button type="button" class="icebtn" id="ice">Want ice cream?</button>'}
+  }else if(p>=100){extra='<div class="hint">Find '+CAKE_COGS+' cognates for Cake</div>'}
+  $('panel').innerHTML='<div class="ph-row"><div class="lvl">'+(k?NAMES[k-1]:'Getting started')+'</div><div class="sc">'+sc+'</div>'+dotsHtml(k)+'</div>'+extra+
     (ws.length?'<div class="chips">'+ws.map(chipHtml).join('')+'</div>':'<div class="empty">Words you find will show up here.</div>');
 }
 function setMsg(t,kind,hold){
@@ -288,7 +310,7 @@ function enter(){
   var pts,isPan=P.letters.every(function(c){return base(w).indexOf(c)>=0});
   /* decided Dec 13: cheers in the word's language; honest hints only (no bluffs) */
   var lang=ls[n],isCog=(n>0)||cousin.has(w),qt='';
-  pts=n===0?lenPts(w)+(cousin.has(w)?1:0):1;
+  pts=n===0?wpts(w)+(cousin.has(w)?1:0):1+(isPan?12:0);
   if(n===0){
     var fm=fam[w]||[];
     for(var x in state.q){if(fam[x]&&fam[x].indexOf(w)>=0)delete state.q[x]}
@@ -298,7 +320,12 @@ function enter(){
   else if(isCog)setMsg(CHEER[lang]+' +'+pts+qt,lang);
   else setMsg('+'+pts,'ok');
   if(n===0&&isPan)glowBubbles();
-  if(before<STEP*5&&score()>=STEP*5&&!state.celebrated){state.celebrated=true;cakeCelebrate(ls[n])}
+  var now=score(),kn=levelIdx(now);
+  /* hidden timing: time from first word to each level */
+  if(!state.t0)state.t0=Date.now();state.lt=state.lt||{};
+  for(var li=1;li<=kn;li++)if(!state.lt[li])state.lt[li]=Date.now()-state.t0;
+  if(kn>=5&&!state.celebrated){state.celebrated=true;cakeCelebrate(ls[n])}
+  if(kn>=5&&now>=ICE&&!state.icecream){state.icecream=true;state.lt.ice=Date.now()-state.t0;setMsg('Ice Cream! \uD83C\uDF68','yellow')}
   sset('bc-'+P.id,state);recordStats();
   cur=[];renderWord();renderTabs();renderPanel();
   if(isCog){var cg=$('cogs');cg.classList.remove('bump');void cg.offsetWidth;cg.classList.add('bump')}
@@ -335,7 +362,7 @@ board.addEventListener('click',function(e){
 });
 document.addEventListener('pointerdown',function(e){if(!e.target.closest('.pop')&&!e.target.closest('.bub'))closePopup()});
 
-$('panel').addEventListener('click',function(e){var c=e.target.closest('.chip.q');if(!c||state.done)return;delete state.q[c.dataset.w];sset('bc-'+P.id,state);renderPanel()});
+$('panel').addEventListener('click',function(e){if(e.target.id==='ice'){state.wantIce=true;sset('bc-'+P.id,state);renderPanel();return}var c=e.target.closest('.chip.q');if(!c||state.done)return;delete state.q[c.dataset.w];sset('bc-'+P.id,state);renderPanel()});
 $('del').addEventListener('click',del);
 $('sbtn').addEventListener('click',showStats);
 $('stats').addEventListener('click',function(e){if(e.target.id==='stats')$('stats').classList.remove('on')});
@@ -358,8 +385,8 @@ function showResults(){
   var s=score(),k=levelIdx(s),all=Object.keys(dict),found=Object.keys(state.found);
   var missed=all.filter(function(w){return !got(w)});
   var h='<div class="mark">babblecake</div>';
-  h+='<div class="big">'+(k?NAMES[k-1]:'Nibble?')+'</div>';
-  h+='<div class="sub">'+s+' points · Cake at '+(STEP*5)+'</div>'+dotsHtml(k);
+  h+='<div class="big">'+(state.icecream?'Ice Cream!':(k?NAMES[k-1]:'Getting started'))+'</div>';
+  h+='<div class="sub">'+pct(s)+'% \u00b7 '+s+' points</div>'+dotsHtml(k);
   h+='<div class="sub">'+found.length+' of '+all.length+' words found</div>';
   h+='<div class="cardprev" id="cardprev"></div>';
   h+='<div class="row2"><button type="button" class="btn" id="share">Share</button><button type="button" class="btn" id="next">Play another</button></div><button type="button" class="finish" id="rstats">Your stats</button><div class="toast" id="toast"></div>';
