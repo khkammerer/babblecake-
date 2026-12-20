@@ -59,8 +59,8 @@ button{font-family:inherit}
 .word.m-en{background:var(--bubble);border-color:var(--bubble-edge)}
 .word.m-es{background:var(--yellow);border-color:var(--yellow)}
 .word.m-fr{background:var(--text);border-color:var(--text)}
-.cogs{font-size:14px;color:var(--muted);height:18px;line-height:18px}
-.cogs b{color:var(--text)}
+.cogs{font-size:17px;font-weight:600;color:var(--muted);line-height:22px;margin:6px 0 2px;transform-origin:left center}
+.cogs b{color:var(--text);font-weight:700}
 .cogs.bump{animation:cogbump .5s ease-out}
 @keyframes cogbump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 .word.m-err{background:var(--panel)}
@@ -176,7 +176,6 @@ details h4{margin:12px 0 6px;font-size:13px;color:var(--muted);font-weight:600}
 <div class="mark">babblecake</div>
 <button type="button" class="sbtn" id="sbtn">Stats</button>
 <div class="tabs" id="tabs"></div>
-<div class="cogs" id="cogs"></div>
 <div class="word" id="word"></div>
 <div id="bwrap"><div id="board"></div></div>
 <div class="actions">
@@ -256,7 +255,6 @@ function cogFound(){var x=0;for(var w in state.found){x+=(state.found[w]-1)+(cou
 function cogTotal(){var y=0;for(var w in dict){y+=(dict[w].length-1)+(cousin.has(w)?1:0)}return y}
 function renderTabs(){
   var c=counts();
-  $('cogs').innerHTML='Cognates <b>'+cogFound()+'</b> of '+cogTotal();
   $('tabs').innerHTML=LANGS.map(function(l){return '<div class="tab '+l+'">'+LNAME[l]+' '+c[l]+'</div>'}).join('');
 }
 function renderWord(){
@@ -284,7 +282,7 @@ function renderPanel(){
     else if(state.wantIce){sc='Ice Cream '+icePct(s)+'%'}
     else if(!state.done){extra='<button type="button" class="icebtn" id="ice">Want ice cream?</button>'}
   }else if(p>=100){extra='<div class="hint">Find '+CAKE_COGS+' cognates for Cake</div>'}
-  $('panel').innerHTML='<div class="ph-row"><div class="lvl">'+(k?NAMES[k-1]:'Getting started')+'</div><div class="sc">'+sc+'</div>'+dotsHtml(k)+'</div>'+extra+
+  $('panel').innerHTML='<div class="ph-row"><div class="lvl">'+(k?NAMES[k-1]:'Getting started')+'</div><div class="sc">'+sc+'</div>'+dotsHtml(k)+'</div><div class="cogs" id="cogs">Cognates <b>'+cogFound()+'</b> of '+cogTotal()+'</div>'+extra+
     (ws.length?'<div class="chips">'+ws.map(chipHtml).join('')+'</div>':'<div class="empty">Words you find will show up here.</div>');
 }
 function setMsg(t,kind,hold){
