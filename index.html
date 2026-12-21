@@ -443,8 +443,8 @@ function shareCard(){
   /* card layout (Dec 20): score line, level line, cherries count, one slice + count per language */
   var lines=['Can you beat my babblecake?','babblecake #'+P.num+' \u2014 '+sc+' pts'];
   lines.push(state.icecream?'Cake and Ice Cream!':(lv>=5?'Cake!':(lv?NAMES[lv-1]:'Getting started')));
-  lines.push('\uD83C\uDF52 '+cog);
-  LANGS.forEach(function(l){lines.push(L[l]+' \uD83C\uDF70 '+c[l])});
+  lines.push('\uD83C\uDF52 '+cog+(cog===1?' cognate':' cognates'));
+  LANGS.forEach(function(l){lines.push(L[l]+' \uD83C\uDF70 '+c[l]+(c[l]===1?' word':' words'))});
   if(pan)lines.push('Pangram \u2728');
   var stx=sget('bc-stats');if(stx)lines.push('Player since '+sinceText(stx.since));
   lines.push('Good luck \u00b7 \u00a1Buena suerte! \u00b7 Bonne chance !');
