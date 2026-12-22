@@ -447,7 +447,7 @@ function shareCard(){
   LANGS.forEach(function(l){lines.push(L[l]+' \uD83C\uDF70 '+c[l]+(c[l]===1?' word':' words'))});
   if(pan)lines.push('Pangram \u2728');
   var stx=sget('bc-stats');if(stx)lines.push('Player since '+sinceText(stx.since));
-  lines.push('Good luck \u00b7 \u00a1Buena suerte! \u00b7 Bonne chance !');
+  lines.push('Good luck \u00b7 \u00a1Buena suerte! \u00b7 Bonne\u00a0chance\u00a0!');
   lines.push(location.origin+location.pathname+'?p='+P.num);
   return lines.join('\n');
 }
